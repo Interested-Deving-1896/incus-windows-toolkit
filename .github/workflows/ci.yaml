@@ -34,6 +34,9 @@ jobs:
       - name: Run tests
         run: ./tests/run-tests.sh
 
+      - name: Run NVMe inventory fixture tests
+        run: bash ./tests/test-nvme-capabilities.sh
+
   validate:
     name: Profile Validation
     runs-on: ubuntu-latest
