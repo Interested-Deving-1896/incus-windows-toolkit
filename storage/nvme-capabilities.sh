@@ -59,7 +59,7 @@ fi
 for binary in qemu-system-x86_64 qemu-system-aarch64; do
     if have "$binary"; then
         device_list=$("$binary" -device help 2>&1 || true)
-        if grep -Eiq '(^|[[:space:]])nvme([[:space:],]|$)' <<<"$device_list"; then
+        if grep -Eiq 'nvme' <<<"$device_list"; then
             report "$binary" "present; NVMe device model advertised"
         else
             report "$binary" "present; NVMe device model not confirmed"
