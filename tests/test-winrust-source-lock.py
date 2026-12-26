@@ -6,6 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "integrations" / "winrust" / "source-lock.json"
+COMPOSITION = ROOT / "integrations" / "winrust" / "shell-composition.md"
+
 
 def main() -> int:
     data = json.loads(LOCK.read_text(encoding="utf-8"))
@@ -26,8 +28,16 @@ def main() -> int:
     assert policy["automatic_update"] is False
     assert policy["replace_windows_shell"] is False
     assert policy["require_disposable_vm_and_snapshot"] is True
-    print("WinRust source lock and deployment policy validated.")
+
+    composition = COMPOSITION.read_text(encoding="utf-8").lower()
+    for required in (
+        "native", "side-by-side", "reactos", "libernt", "rollback",
+        "re-parenting", "one component owns each global desktop surface",
+    ):
+        assert required in composition, f"missing shell-composition contract: {required}"
+    print("WinRust source lock, deployment policy, and shell-composition contract validated.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
