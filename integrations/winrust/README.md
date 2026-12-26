@@ -28,9 +28,15 @@ session is not treated as safe shell nesting.
 
 - Upstream: [HuhDept/WinRust](https://github.com/HuhDept/WinRust).
 - Project-owned fork: [Interested-Deving-1896/WinRust](https://github.com/Interested-Deving-1896/WinRust).
-- The two repositories were compared during this integration and had identical
-  histories at the selected source commit:
-  `7df251ce10644c08e9ee38305b83b7abbc2c3dc0`.
+- The selected upstream baseline is
+  `7df251ce10644c08e9ee38305b83b7abbc2c3dc0`; the project fork shares that
+  baseline and carries a narrowly scoped Clippy fix candidate at
+  `27865766bc4f8e4e3d675628cc397842a7306be2`.
+- The fork change is tracked in
+  [WinRust PR #1](https://github.com/Interested-Deving-1896/WinRust/pull/1)
+  and is still draft/unmerged. The toolkit build pin intentionally follows
+  that exact fork commit so its validation can test the proposed fix without
+  treating it as merged or released.
 - The selected source pin and release reference live in
   [source-lock.json](source-lock.json). Update the lock only through a reviewed
   change that records the upstream/fork comparison and provenance.
