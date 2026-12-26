@@ -83,6 +83,44 @@ API is established, treat each plugin as a standalone executable or service
 with its own process boundary. Do not wrap the WinRust installer in a generic
 "install everything" operation.
 
+#### Pinned-source component inventory
+
+The upstream README at the pinned source revision documents materially
+different integration risks by component. This inventory is a design input,
+not proof that any component has been tested inside an Incus guest.
+
+| WinRust component | Documented behavior | Initial integration disposition |
+|---|---|---|
+| `rust-explorer-app` | Standalone file manager alongside the normal Windows taskbar; topbar not required; documented as adding a file and Start shortcut | Best candidate for a first low-impact app-launch/side-by-side experiment, after disposable-VM validation |
+| `wiztree` | Disk-usage map; file and shortcut only | Ordinary application provider; no shell composition |
+| `photoview` | Photo viewer; adds an Open With association but does not become default | Ordinary application provider; explicitly verify association rollback |
+| `topbar` | Hides the stock taskbar and installs `reshell` hotkeys and supporting integration | Global desktop-surface takeover; exclude from the first side-by-side prototype |
+| `rust-explorer` | Takes over Explorer as shell, requires topbar, and changes selected service startup/grouping settings | Shell takeover plus service-state changes; defer until full state capture and recovery tests exist |
+| `rust-search` | Disables Windows Search, blocks SearchHost, and hides the taskbar search box | Search-provider replacement; defer and preserve Windows Search by default |
+| `rtaskmgr-win32` | Redirects `taskmgr.exe` to the WinRust implementation | System association/command redirection; defer until exact restore behavior is validated |
+| `debloat` / `purge` | Changes services/tasks/policies or removes applications; purge is documented as irreversible | Explicitly excluded from IWT shell integration |
+
+The upstream installer also documents a **15-minute try-without-installing**
+mode for its bar, Start, and quick settings. That is a useful disposable-VM
+preview gate, but it is not evidence that WinRust can be embedded inside
+another shell or that all components can coexist with the native taskbar.
+Observe exactly which surfaces are active during the preview before treating
+it as a side-by-side implementation.
+
+The upstream README documents an automatic updater task that runs as SYSTEM
+at boot and hourly after installation. IWT must not silently inherit that
+behavior: any future guest installation must explicitly inspect and gate the
+updater, verify its signed-manifest flow, and provide a tested disable/rollback
+path before installation is permitted. The IWT source-lock policy remains
+automatic-update-disabled; that policy is not a claim that the upstream
+installer itself defaults to updates being disabled.
+
+The pinned upstream README also states that the installer executable is not
+code-signed. Do not treat the upstream signed update manifest as equivalent
+to Authenticode signing of the installer. Artifact intake must verify the
+project's manifest/signature using its documented verifier and separately
+record the artifact digest.
+
 ### ReactOS adapter
 
 ReactOS must keep its own shell and system services. The adapter should first
@@ -128,12 +166,18 @@ cleanup step.
 ## Delivery phases
 
 1. **Architecture and inventory (this change):** define modes, capability
-   contracts, compatibility boundaries, and recovery requirements. No guest
-   changes.
-2. **Windows side-by-side prototype:** launch selected WinRust tools without
-   changing shell registration; validate process isolation and guest support.
+   contracts, compatibility boundaries, component-specific risks, and
+   recovery requirements. No guest changes.
+2. **Windows preview and low-impact app prototype:** use the upstream
+   non-installing preview only on a disposable VM, then validate
+   `rust-explorer-app` (or another component documented not to replace shell
+   ownership) alongside the unchanged native desktop. Record all processes,
+   registry/association changes, services, scheduled tasks, and rollback
+   evidence.
 3. **Windows composition prototype:** only use documented interfaces; choose
-   one owner per desktop surface; test native fallback and rollback.
+   one owner per desktop surface; test native fallback and rollback. Do not
+   start with topbar, Explorer replacement, search replacement, debloat, or
+   purge.
 4. **ReactOS native adapter:** implement and validate its own providers. Do not
    reuse WinRust binaries by assumption.
 5. **LiberNT native adapter:** discover and validate independently.
