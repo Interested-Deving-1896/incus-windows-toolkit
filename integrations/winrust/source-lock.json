@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "component": "WinRust",
+  "purpose": "Optional Windows guest desktop and shell component; never part of the Linux host runtime.",
+  "upstream": {
+    "repository": "HuhDept/WinRust",
+    "commit": "7df251ce10644c08e9ee38305b83b7abbc2c3dc0"
+  },
+  "maintained_fork": {
+    "repository": "Interested-Deving-1896/WinRust",
+    "commit": "7df251ce10644c08e9ee38305b83b7abbc2c3dc0",
+    "relationship": "identical-to-upstream-at-lock-time"
+  },
+  "build": {
+    "language": "Rust",
+    "minimum_toolchain": "1.95",
+    "target": "x86_64-pc-windows-msvc",
+    "entrypoint": "scripts/build-all.ps1",
+    "validation": "scripts/check.ps1",
+    "release_binary": "target/release/plugin-launcher.exe",
+    "publishing": "disabled"
+  },
+  "upstream_release_reference": {
+    "tag": "v0.8.9",
+    "published_at": "2026-12-24T22:46:32Z",
+    "asset": "WinRust.exe",
+    "asset_sha256": null,
+    "integrity_note": "The upstream release provides manifest.txt and manifest.sig. This toolkit does not claim an independently verified artifact hash; any future artifact intake must validate the signed manifest using the upstream verification implementation and separately record the resulting digest."
+  },
+  "license": "MIT OR Apache-2.0",
+  "deployment_policy": {
+    "default_enabled": false,
+    "automatic_install": false,
+    "automatic_update": false,
+    "replace_windows_shell": false,
+    "allow_unattended_privileged_changes": false,
+    "require_disposable_vm_and_snapshot": true,
+    "require_explicit_component_selection": true
+  }
+}
