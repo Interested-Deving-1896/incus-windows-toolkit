@@ -11,6 +11,19 @@ and test validation. It deliberately does not download or execute a release
 installer, change a guest shell, disable Windows Search, replace Explorer,
 publish artifacts, or change a VM profile.
 
+## Cross-shell composition
+
+The intended long-term design is not to force WinRust to replace every guest
+shell. It is a capability-based composition layer that preserves each guest's
+native shell, supports side-by-side use first, and permits selective blending
+only through documented and tested interfaces.
+
+See [shell-composition.md](shell-composition.md) for the operating modes,
+Windows/ReactOS/LiberNT adapter boundaries, process/session isolation rules,
+recovery contract, and phased delivery plan. In particular, arbitrary
+re-parenting of shell windows or running two competing desktop shells in one
+session is not treated as safe shell nesting.
+
 ## Source-of-truth and pinning
 
 - Upstream: [HuhDept/WinRust](https://github.com/HuhDept/WinRust).
