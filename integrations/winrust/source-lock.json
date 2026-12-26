@@ -8,8 +8,9 @@
   },
   "maintained_fork": {
     "repository": "Interested-Deving-1896/WinRust",
-    "commit": "7df251ce10644c08e9ee38305b83b7abbc2c3dc0",
-    "relationship": "identical-to-upstream-at-lock-time"
+    "commit": "27865766bc4f8e4e3d675628cc397842a7306be2",
+    "relationship": "downstream-fix-branch-based-on-upstream-commit",
+    "change_reference": "https://github.com/Interested-Deving-1896/WinRust/pull/1"
   },
   "build": {
     "language": "Rust",
