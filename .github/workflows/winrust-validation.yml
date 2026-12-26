@@ -1,0 +1,63 @@
+name: WinRust source validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "integrations/winrust/**"
+      - ".github/workflows/winrust-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "integrations/winrust/**"
+      - ".github/workflows/winrust-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    name: Pinned WinRust build and tests (Windows x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out toolkit
+        uses: actions/checkout@v4
+
+      - name: Set up stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: clippy
+
+      - name: Read pinned source revision
+        id: lock
+        shell: pwsh
+        run: |
+          $lock = Get-Content integrations/winrust/source-lock.json -Raw | ConvertFrom-Json
+          "repository=$($lock.maintained_fork.repository)" >> $env:GITHUB_OUTPUT
+          "commit=$($lock.maintained_fork.commit)" >> $env:GITHUB_OUTPUT
+
+      - name: Fetch exact WinRust source
+        shell: pwsh
+        run: |
+          git clone --filter=blob:none "https://github.com/${{ steps.lock.outputs.repository }}.git" winrust-src
+          git -C winrust-src fetch --depth 1 origin "${{ steps.lock.outputs.commit }}"
+          git -C winrust-src checkout --detach "${{ steps.lock.outputs.commit }}"
+          $actual = (git -C winrust-src rev-parse HEAD).Trim()
+          if ($actual -ne "${{ steps.lock.outputs.commit }}") {
+            throw "WinRust source SHA mismatch: $actual"
+          }
+
+      - name: Build WinRust from pinned source
+        shell: pwsh
+        run: |
+          Set-Location winrust-src
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-all.ps1
+
+      - name: Run upstream Clippy and tests
+        shell: pwsh
+        run: |
+          Set-Location winrust-src
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1

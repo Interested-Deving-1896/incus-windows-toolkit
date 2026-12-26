@@ -31,6 +31,9 @@ jobs:
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
 
+      - name: Validate WinRust source lock
+        run: python3 tests/test-winrust-source-lock.py
+
       - name: Run tests
         run: ./tests/run-tests.sh
 
