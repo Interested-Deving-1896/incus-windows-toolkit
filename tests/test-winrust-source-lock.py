@@ -17,7 +17,8 @@ def main() -> int:
         item = data[section]
         assert item["repository"].count("/") == 1
         assert re.fullmatch(r"[0-9a-f]{40}", item["commit"])
-    assert data["upstream"]["commit"] == data["maintained_fork"]["commit"]
+    assert data["maintained_fork"]["relationship"] == "downstream-fix-branch-based-on-upstream-commit"
+    assert data["maintained_fork"]["change_reference"].startswith("https://github.com/")
     assert data["build"]["minimum_toolchain"] == "1.95"
     assert data["build"]["target"] == "x86_64-pc-windows-msvc"
     assert data["build"]["publishing"] == "disabled"
