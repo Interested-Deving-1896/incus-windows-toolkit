@@ -33,6 +33,7 @@ def main() -> int:
     for required in (
         "native", "side-by-side", "reactos", "libernt", "rollback",
         "re-parenting", "one component owns each global desktop surface",
+        "rust-explorer-app", "automatic updater", "debloat", "purge",
     ):
         assert required in composition, f"missing shell-composition contract: {required}"
     print("WinRust source lock, deployment policy, and shell-composition contract validated.")
