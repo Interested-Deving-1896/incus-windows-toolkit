@@ -424,8 +424,7 @@ generate_origins() {
     raw_yml=$(echo "$provenance_meta" | jq -r '.content' | tr -d '\n' | base64 -d 2>/dev/null)
 
     # Render provenance.yml into a Markdown table grouped by relationship type
-    # The following command embeds Python in a shell string; these parser diagnostics are false positives.
-    # shellcheck disable=SC1073,SC1054,SC1056,SC1072
+    # A quoted heredoc keeps embedded Python out of ShellCheck's shell parser.
     provenance_content=$(RAW_YML="$raw_yml" python3 - <<'PY'
 
 import os
