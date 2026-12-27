@@ -152,12 +152,15 @@ print(json.dumps(defaults))
 # Verify GitHub core rate limit has recovered
 check_rate_limit_recovered() {
   local remaining
-  remaining=$(gh_get "${GH_API}/rate_limit" || echo '{}') \
-    | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-print(d.get('resources', {}).get('core', {}).get('remaining', 0))
-" 2>/dev/null || echo 0)
+  rate_limit_json=$(gh_get "${GH_API}/rate_limit" || echo '{}')
+  remaining=$(RATE_LIMIT_JSON="$rate_limit_json" python3 - <<'PY'
+import json
+import os
+
+data = json.loads(os.environ.get("RATE_LIMIT_JSON", "{}"))
+print(data.get("resources", {}).get("core", {}).get("remaining", 0))
+PY
+  ) 2>/dev/null || remaining=0
   info "  GitHub core rate limit remaining: ${remaining}"
   [[ "$remaining" -gt 1000 ]]
 }
