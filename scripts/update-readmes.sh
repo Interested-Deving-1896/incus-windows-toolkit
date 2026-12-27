@@ -426,8 +426,10 @@ generate_origins() {
     # Render provenance.yml into a Markdown table grouped by relationship type
     # The following command embeds Python in a shell string; these parser diagnostics are false positives.
     # shellcheck disable=SC1073,SC1054,SC1056,SC1072
-    provenance_content=$(python3 -c "
-import yaml, sys
+    provenance_content=$(RAW_YML="$raw_yml" python3 - <<'PY'
+
+import os
+import yaml
 
 RELATIONSHIP_LABELS = {
     'fork':            'Forked from',
@@ -439,7 +441,7 @@ RELATIONSHIP_LABELS = {
 }
 
 try:
-    data = yaml.safe_load(sys.stdin.read())
+    data = yaml.safe_load(os.environ.get("RAW_YML", ""))
     influences = data.get('influences', []) or []
 except Exception:
     sys.exit(0)
@@ -487,7 +489,8 @@ for rel in ORDER:
     lines.append('')
 
 print('\n'.join(lines).rstrip())
-" <<< "$raw_yml" 2>/dev/null) || provenance_content=""
+PY
+) || provenance_content=""
   fi
 
   # ── Combine and emit ───────────────────────────────────────────────────────
