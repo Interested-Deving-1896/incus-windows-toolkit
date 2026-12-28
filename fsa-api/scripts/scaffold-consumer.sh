@@ -142,7 +142,7 @@ print(json.dumps({
     'quota': quota,
     'chain': chain,
 }, indent=2))
-PY '{"ok":true,"brand":"${BRAND}","prefix":"${PREFIX}"}'
+PY
 BASH
 
 chmod +x \
