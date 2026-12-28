@@ -97,6 +97,7 @@ while [[ $# -gt 0 ]]; do
     *)          POSITIONAL+=("$1"); shift ;;
   esac
 done
+export DIRECT
 set -- "${POSITIONAL[@]:-}"
 
 RESOURCE="${1:-}"
