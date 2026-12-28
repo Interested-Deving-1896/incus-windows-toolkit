@@ -56,6 +56,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+export OUTPUT_JSON
 OWNER="${REPO%%/*}"
 REPO_NAME="${REPO##*/}"
 PAGES_URL="https://${OWNER,,}.github.io/${REPO_NAME}/"
