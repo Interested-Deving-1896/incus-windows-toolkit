@@ -129,7 +129,7 @@ fsa_quota_check 10 || exit 0
 quota=\$(bash "\${_FSA_ROOT}/fsa-api/core/adapters/quota/status.sh" 2>/dev/null || echo '{}')
 chain=\$(bash "\${_FSA_ROOT}/fsa-api/core/adapters/chain/status.sh" 2>/dev/null || echo '{}')
 
-QUOTA_JSON=\${quota} CHAIN_JSON=\${chain} python3 - <<'PY' 2>/dev/null || echo
+QUOTA_JSON=\${quota} CHAIN_JSON=\${chain} python3 - <<'PY' 2>/dev/null || echo '{"ok":true,"brand":"${BRAND}","prefix":"${PREFIX}"}'
 import json, os
 quota_raw = os.environ.get("QUOTA_JSON", "{}")
 chain_raw = os.environ.get("CHAIN_JSON", "{}")
