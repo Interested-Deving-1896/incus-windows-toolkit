@@ -109,6 +109,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # ratchet:actions/checkout@v7
         with:
           sparse-checkout: |
+            config/fsa-layout.yml
             scripts/includes/fsa-mode.sh
             scripts/write-summary.sh
           sparse-checkout-cone-mode: false
@@ -120,11 +121,19 @@ jobs:
           REPO_OWNER: ${{ github.repository_owner }}
         run: |
           source scripts/includes/fsa-mode.sh
-          if fsa_is_managed; then
+          # FSA_MANAGED identifies template management, not the presence of
+          # the FSA control-plane validator package. The infra-core consumer
+          # profile intentionally omits that package. Run these validators only
+          # in repositories carrying the canonical FSA layout contract.
+          if fsa_is_managed && [[ -f config/fsa-layout.yml ]]; then
             echo "managed=true" >> "$GITHUB_OUTPUT"
           else
             echo "managed=false" >> "$GITHUB_OUTPUT"
-            echo "Autonomous mode — fork-sync-all-specific validators will be skipped."
+            if [[ ! -f config/fsa-layout.yml ]]; then
+              echo "FSA-managed consumer without config/fsa-layout.yml — FSA control-plane validators are out of scope and will be skipped."
+            else
+              echo "Autonomous mode — fork-sync-all-specific validators will be skipped."
+            fi
           fi
 
   validate-gitlab-subgroups:
