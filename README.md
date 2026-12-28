@@ -1,4 +1,3 @@
-[update-readmes]   Mode: rewrite — migrating to template structure...
 # incus-windows-toolkit
 
 [![AI agent ready](https://img.shields.io/badge/AI_agent-ready-2ea44f?style=flat-square)](https://github.com/Interested-Deving-1896/fork-sync-all/blob/main/DOCS/ai-agent-badges.md)
@@ -52,6 +51,32 @@ Directory structure:
 ├── README.md
 ```
 <!-- AI:end:architecture -->
+
+## Feature Matrix
+
+| Area | Available capability | Entry point |
+|---|---|---|
+| VM lifecycle | Create, start, stop, inspect, and manage Windows VMs | `cli/iwt.sh vm` |
+| Image pipeline | Build and manage Windows VM images and answer files | `image-pipeline/scripts/` |
+| Guest profiles | x86_64 and ARM64 Windows desktop/server profiles, plus GPU profiles | `profiles/` |
+| Storage | Btrfs pools, DwarFS, EROFS, verity, and overlay storage helpers | `storage/` |
+| Backup and fleet operations | VM backup, cloud sync, monitoring, and multi-VM orchestration | `cli/backup.sh`, `cli/cloud-sync.sh`, `cli/fleet.sh` |
+| Host security | AppArmor profile and VM hardening helpers | `security/` |
+
+Capabilities depend on host prerequisites, Incus configuration, and the selected guest architecture/profile. The matrix describes repository entry points; it does not imply that every optional backend is installed or active.
+
+## Quick Start
+
+The toolkit requires a Linux host with Incus configured for virtual machines. From a checkout:
+
+```bash
+git clone https://github.com/Interested-Deving-1896/incus-windows-toolkit.git
+cd incus-windows-toolkit
+./cli/iwt.sh doctor
+./cli/iwt.sh --help
+```
+
+Install system-wide with `sudo make install` after reviewing the host prerequisites. Start with the doctor check before creating or modifying any VM.
 
 ## Install
 

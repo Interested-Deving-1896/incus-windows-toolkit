@@ -61,7 +61,7 @@ incus launch "${OCI_IMAGE}" "${CONTAINER_NAME}" \
 info "Container started. Waiting for health endpoint..."
 
 # ── Wait for health check ─────────────────────────────────────────────────────
-for i in $(seq 1 30); do
+for _ in $(seq 1 30); do
     if curl -sf "http://localhost:${SYNC_IN_PORT}/api/v1/health" &>/dev/null; then
         info "Sync-in server is ready on port ${SYNC_IN_PORT}"
         break

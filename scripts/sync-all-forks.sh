@@ -159,14 +159,14 @@ git_fallback_sync() {
     return 1
   fi
 
-  pushd "${tmpdir}/repo" >/dev/null
+  pushd "${tmpdir}/repo" >/dev/null || return 1
 
   git remote add upstream "${upstream_url}"
 
   echo "    fallback: fetching upstream ${upstream}:${branch}..."
   if ! git fetch --quiet upstream "${branch}" 2>&1 | sed 's/^/    fallback: /'; then
     echo "    fallback: fetch failed"
-    popd >/dev/null
+    popd >/dev/null || return 1
     return 1
   fi
 
@@ -174,11 +174,10 @@ git_fallback_sync() {
   if ! git push --quiet --force origin "upstream/${branch}:refs/heads/${branch}" 2>&1 \
       | sed 's/^/    fallback: /'; then
     echo "    fallback: push failed"
-    popd >/dev/null
+    popd >/dev/null || return 1
     return 1
   fi
-
-  popd >/dev/null
+    popd >/dev/null || return 1
   return 0
 }
 
