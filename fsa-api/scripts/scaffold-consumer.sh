@@ -129,10 +129,12 @@ fsa_quota_check 10 || exit 0
 quota=\$(bash "\${_FSA_ROOT}/fsa-api/core/adapters/quota/status.sh" 2>/dev/null || echo '{}')
 chain=\$(bash "\${_FSA_ROOT}/fsa-api/core/adapters/chain/status.sh" 2>/dev/null || echo '{}')
 
-python3 -c "
-import json, sys
-quota = json.loads('''${quota}''') if '''${quota}''' != '{}' else {}
-chain = json.loads('''${chain}''') if '''${chain}''' != '{}' else {}
+QUOTA_JSON=\${quota} CHAIN_JSON=\${chain} python3 - <<'PY' 2>/dev/null || echo
+import json, os
+quota_raw = os.environ.get("QUOTA_JSON", "{}")
+chain_raw = os.environ.get("CHAIN_JSON", "{}")
+quota = json.loads(quota_raw) if quota_raw != "{}" else {}
+chain = json.loads(chain_raw) if chain_raw != "{}" else {}
 print(json.dumps({
     'ok': True,
     'brand': '${BRAND}',
@@ -140,7 +142,7 @@ print(json.dumps({
     'quota': quota,
     'chain': chain,
 }, indent=2))
-" 2>/dev/null || echo '{"ok":true,"brand":"${BRAND}","prefix":"${PREFIX}"}'
+PY '{"ok":true,"brand":"${BRAND}","prefix":"${PREFIX}"}'
 BASH
 
 chmod +x \
