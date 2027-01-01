@@ -34,9 +34,9 @@ jobs:
             > ~/.git-credentials
 
           git remote add mirror \
-            "https://gitlab.com/OSPF1896/incus-windows-toolkit.git"
+            "https://gitlab.com/openos-project/incus_deving/incus-windows-toolkit.git"
 
-          # Push all local branches and tags
+          # Push all local branches and tags to the verified OSP GitLab project
           git push mirror --all --force
           git push mirror --tags --force
 

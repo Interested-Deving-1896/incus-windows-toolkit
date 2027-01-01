@@ -1539,7 +1539,7 @@ test_issue_templates_exist() {
 }
 
 test_readme_has_badges() {
-    grep -q 'badge.svg' "$IWT_ROOT/README.md"
+    grep -q 'img.shields.io' "$IWT_ROOT/README.md"
 }
 
 test_changelog_exists() {
