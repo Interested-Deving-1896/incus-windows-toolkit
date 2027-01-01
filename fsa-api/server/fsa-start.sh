@@ -60,26 +60,26 @@ export UAA_TOGGLES_FILE="$FSA_API_ROOT/config/fsa-toggles.yml"
 # Consumer brand/prefix — read from fsa-consumer.yml if enabled
 FSA_CONSUMER_CFG="${FSA_CONSUMER_CFG:-$FSA_API_ROOT/config/fsa-consumer.yml}"
 if [[ -f "$FSA_CONSUMER_CFG" ]]; then
-  _consumer_enabled=$(python3 -c "
-import yaml
-with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
+  _consumer_enabled=$(FSA_CONSUMER_CFG="$FSA_CONSUMER_CFG" python3 -c '
+import os, yaml
+with open(os.environ["FSA_CONSUMER_CFG"]) as f:
     c = yaml.safe_load(f) or {}
-print(str(c.get('consumer',{}).get('enabled', False)).lower())
-" 2>/dev/null || echo "false")
+print(str(c.get("consumer", {}).get("enabled", False)).lower())
+' 2>/dev/null || echo "false")
   if [[ "$_consumer_enabled" == "true" ]]; then
-    CONSUMER_BRAND=$(python3 -c "
-import yaml
-with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
+    CONSUMER_BRAND=$(FSA_CONSUMER_CFG="$FSA_CONSUMER_CFG" python3 -c '
+import os, yaml
+with open(os.environ["FSA_CONSUMER_CFG"]) as f:
     c = yaml.safe_load(f) or {}
-print(c.get('consumer',{}).get('brand',''))
-" 2>/dev/null)
+print(c.get("consumer", {}).get("brand", ""))
+' 2>/dev/null)
     export CONSUMER_BRAND
-    CONSUMER_PREFIX=$(python3 -c "
-import yaml
-with open('$FSA_API_ROOT/config/fsa-consumer.yml') as f:
+    CONSUMER_PREFIX=$(FSA_CONSUMER_CFG="$FSA_CONSUMER_CFG" python3 -c '
+import os, yaml
+with open(os.environ["FSA_CONSUMER_CFG"]) as f:
     c = yaml.safe_load(f) or {}
-print(c.get('consumer',{}).get('api_prefix',''))
-" 2>/dev/null)
+print(c.get("consumer", {}).get("api_prefix", ""))
+' 2>/dev/null)
     export CONSUMER_PREFIX
   fi
 fi
@@ -97,7 +97,6 @@ fi
 UAA_ROUTES="$UAA_ROOT/config/routes.yml"
 FSA_ROUTES="$FSA_API_ROOT/config/fsa-routes.yml"
 FSA_TOGGLES="$FSA_API_ROOT/config/fsa-toggles.yml"
-FSA_CONSUMER_CFG="$FSA_API_ROOT/config/fsa-consumer.yml"
 MERGED_ROUTES="/tmp/fsa-merged-routes-$$.yml"
 
 [[ -f "$UAA_ROUTES" ]] || { error "UAA routes not found: $UAA_ROUTES"; exit 1; }
